@@ -69,6 +69,12 @@ spec:
             set:
               - name: X-Forwarded-Prefix
                 value: {{ include "ds.gateway.pathValue" .Values.gateway.path | quote }}
+      {{- else if not .Values.gateway.forwardedHeaders.trustClient }}
+      filters:
+        - type: RequestHeaderModifier
+          requestHeaderModifier:
+            remove:
+              - X-Forwarded-Prefix
       {{- end }}
       backendRefs:
         - kind: Service

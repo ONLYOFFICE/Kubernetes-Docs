@@ -199,7 +199,7 @@ spec:
           - -p
           {{- end }}
           {{- end }}
-          {{- if or .Values.proxy.infoAllowedIP .Values.proxy.infoAllowedUser .Values.proxy.extraEnvVars .Values.proxy.logFormat }}
+          {{- if or .Values.proxy.infoAllowedIP .Values.proxy.infoAllowedUser .Values.proxy.extraEnvVars .Values.proxy.logFormat .Values.proxy.trustedProxies }}
           env:
           {{- if .Values.proxy.logFormat }}
           - name: NGINX_LOG_FORMAT
@@ -208,6 +208,10 @@ spec:
           {{- if .Values.proxy.infoAllowedIP }}
           - name: INFO_ALLOWED_IP
             value: {{ join " " .Values.proxy.infoAllowedIP }}
+          {{- end }}
+          {{- if .Values.proxy.trustedProxies }}
+          - name: NGINX_TRUSTED_PROXIES
+            value: {{ join "; " .Values.proxy.trustedProxies | quote }}
           {{- end }}
           {{- if .Values.proxy.infoAllowedUser }}
           - name: INFO_ALLOWED_USER

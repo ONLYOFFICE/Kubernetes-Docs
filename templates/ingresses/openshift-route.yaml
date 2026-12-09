@@ -37,5 +37,12 @@ spec:
             type: Set
             set:
               value: {{ include "ds.path.withoutTrailingSlash" .Values.openshift.route.path }}
+  {{- else if not .Values.openshift.route.forwardedHeaders.trustClient }}
+  httpHeaders:
+    actions:
+      request:
+        - name: X-Forwarded-Prefix
+          action:
+            type: Delete
   {{- end }}
 {{- end -}}

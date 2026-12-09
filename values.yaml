@@ -875,6 +875,17 @@ proxy:
   ## If the value is empty, a random one will be generated, which will be used later in the upgrade
   ## If a value is set, it will be used
   infoAllowedPassword: ""
+  ## proxy.trustedProxies Defines additional rules for the peers whose `X-Forwarded-*` headers are trusted by the Proxy container
+  ## By default, loopback, private, CGNAT and IPv6 unique local addresses are trusted
+  ## Each rule has the format `<address> [1|0]`, where `<address>` is an exact IP address or a regular expression starting with `~`,
+  ## `1` trusts the peer (default) and `0` distrusts it. The rules take precedence over the default ranges
+  ## Requires the Proxy image with `NGINX_TRUSTED_PROXIES` support
+  ## ref: https://github.com/ONLYOFFICE/Docker-Docs#trusted-proxies
+  ## Example:
+  ## trustedProxies:
+  ## - '~^203\.0\.113\. 1'
+  ## - '~^10\.0\. 0'
+  trustedProxies: []
   ## proxy.welcomePage.enabled Defines whether the welcome page will be displayed
   welcomePage:
     enabled: true
@@ -1687,6 +1698,11 @@ gateway:
   ##                    injects `X-Forwarded-Prefix: /ds`
   ##   "^/ds/.*$"     — RegularExpression path matching (RE2)
   path: "/"
+  forwardedHeaders:
+    ## gateway.forwardedHeaders.trustClient Pass the client's `X-Forwarded-Prefix` header to ONLYOFFICE Docs when `gateway.path` is `/`
+    ## If set to `false`, the header is removed from the request. Enable only if a trusted L7 proxy in front of the Gateway sets this header
+    ## `X-Forwarded-Host` and `X-Forwarded-Proto` are set by NGINX Gateway Fabric itself
+    trustClient: false
   ## gateway.clientSettingsPolicy Configure connection behavior between client and NGINX
   ## ref: https://docs.nginx.com/nginx-gateway-fabric/overview/custom-policies
   ## The list of supported directives can be found here:
@@ -1794,6 +1810,15 @@ ingress:
   ## For other Ingress controllers
   ## path: "/ds"
   path: "/"
+  forwardedHeaders:
+    ## ingress.forwardedHeaders.trustClient Pass the client's `X-Forwarded-Prefix` header to ONLYOFFICE Docs
+    ## If set to `false`:
+    ##   for `nginx-ingress` and `haproxytech`, the header is removed from the request when `ingress.path` is `/`
+    ##   for `haproxytech`, the header is always set to `ingress.path` when `ingress.path` is not `/`
+    ## Not used for `ingress-nginx`
+    ## Enable only if a trusted L7 proxy in front of the Ingress controller sets this header
+    ## If `ingress.controllerName` is `nginx-ingress` and `ingress.path` is `/`, the chart sets the `nginx.org/proxy-set-headers` annotation
+    trustClient: false
   ## ingress.pathType Specifies the path type for the ONLYOFFICE Docs ingress resource
   ## Allowed values: `Exact`, `Prefix` or `ImplementationSpecific`
   pathType: ImplementationSpecific
@@ -1823,6 +1848,10 @@ openshift:
     host: ""
     ## openshift.route.path The path for the ONLYOFFICE Docs OpenShift Route resource
     path: "/"
+    forwardedHeaders:
+      ## openshift.route.forwardedHeaders.trustClient Pass the client's `X-Forwarded-Prefix` header to ONLYOFFICE Docs when `openshift.route.path` is `/`
+      ## If set to `false`, the header is removed from the request. Enable only if a trusted L7 proxy in front of the OpenShift router sets this header
+      trustClient: false
     ## openshift.route.wildcardPolicy Defines how wildcards are handled for the Route host (e.g., None, Subdomain)
     wildcardPolicy: None
   
