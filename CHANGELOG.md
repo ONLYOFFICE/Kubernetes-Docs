@@ -9,11 +9,17 @@
 * Added the ability to disable the Redis server TLS certificate verification
 * Added the ability to specify a user name for the connection to Redis Sentinel
 * Added the ability to configure the IP filter rules
+* Added the ability to change the RabbitMQ queue type (`connections.amqpQueueType`)
 * Added the ability to configure the trusted proxies for the Proxy container (`proxy.trustedProxies`)
 
 ### Changes
 
+* Released ONLYOFFICE Docs v10.0.5
 * When ONLYOFFICE Docs is available at the root path (`/`), the `X-Forwarded-Prefix` header sent by the client is no longer passed to ONLYOFFICE Docs through the Gateway API, the NGINX Ingress controller by nginx.org, the HAProxy Ingress controller and the OpenShift Route. For a virtual path, the HAProxy Ingress controller now always replaces this header with `ingress.path` instead of adding it only when the request has no `X-Forwarded-Host` header. To restore the previous behavior, set `gateway.forwardedHeaders.trustClient`, `ingress.forwardedHeaders.trustClient` or `openshift.route.forwardedHeaders.trustClient` to `true`
+
+### Fixes
+
+* Fixed ONLYOFFICE Docs to run on OpenShift with the documented SCC setup
 
 ## 7.0.1
 
