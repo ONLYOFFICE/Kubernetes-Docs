@@ -1,6 +1,5 @@
 # Change log
 
-<<<<<<< HEAD
 ## 7.1.0
 
 ### New Features
@@ -21,13 +20,12 @@
 ### Fixes
 
 * Fixed ONLYOFFICE Docs to run on OpenShift with the documented SCC setup
-=======
+
 ## 7.0.2
 
 ### Fixes
 
 * Fixed CVE-2026-123007 and related vulnerabilities
->>>>>>> origin/master
 
 ## 7.0.1
 
