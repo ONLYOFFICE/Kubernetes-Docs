@@ -1090,7 +1090,7 @@ delivered as CRDs that you install once per cluster. Install the standard
 channel of the latest release:
 
 ```bash
-$ kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml
+$ kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml
 ```
 
 Install NGINX Gateway Fabric (NGF) via Helm using the OCI registry:
