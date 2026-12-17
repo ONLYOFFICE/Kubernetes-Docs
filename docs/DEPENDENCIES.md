@@ -14,7 +14,7 @@ Install the CloudNativePG Operator:
 helm repo add cnpg https://cloudnative-pg.github.io/charts
 helm repo update
 
-helm install cnpg --version 0.29.1 \
+helm install cnpg --version 0.30.0 \
   --namespace cnpg-system \
   --create-namespace \
   cnpg/cloudnative-pg
@@ -171,7 +171,7 @@ Install [cert-manager](https://cert-manager.io/docs/usage/gateway/). You can fol
 Install the RabbitMQ Cluster Operator:
 
 ```bash
-kubectl apply -f https://github.com/rabbitmq/cluster-operator/releases/download/v2.23.0/cluster-operator.yml
+kubectl apply -f https://github.com/rabbitmq/cluster-operator/releases/download/v2.23.3/cluster-operator.yml
 ```
 
 For more details, see [here](https://github.com/rabbitmq/cluster-operator).
@@ -270,7 +270,7 @@ Install the Valkey Cluster Operator:
 helm repo add valkey https://valkey.io/valkey-helm/
 helm repo update
 
-helm install valkey --version 0.7.0 valkey/valkey-operator \
+helm install valkey --version 0.10.1 valkey/valkey-operator \
   --namespace valkey-operator-system \
   --create-namespace
 ```
@@ -295,16 +295,19 @@ metadata:
   name: valkey
 spec:
   shards: 3
-  replicas: 1
+  replicasPerShard: 1
   persistence:
     size: 10Gi
     storageClassName: PERSISTENT_STORAGE_CLASS
-  users:
-    - name: default
-      passwordSecret:
-        name: docs-valkey-cluster
-        keys: [valkey-password]
-      permissions: "+@all ~* &*"
+  acl:
+    users:
+      - name: default
+        password:
+          type: Secret
+          secret:
+            name: docs-valkey-cluster
+            keys: [valkey-password]
+        permissions: "+@all ~* &*"
   resources:
     requests:
       cpu: 500m
@@ -351,7 +354,7 @@ kubectl apply -f valkey.yaml
 This creates three master and one replica for each master group.
 
 > **Note:**\
-> If you set `spec.shards: 1` and `spec.replicas: 0` in `kind: ValkeyCluster`, only the master will be created.
+> If you set `spec.shards: 1` and `spec.replicasPerShard: 0` in `kind: ValkeyCluster`, only the master will be created.
 
 To install Docs, specify the corresponding parameters:
 

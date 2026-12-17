@@ -22,6 +22,11 @@ connections:
   ## connections.dbName Name of the Database database the application will be connected with
   ## The database must already exist
   dbName: postgres
+  ## connections.dbSchema Database schema in which the Docs tables are created
+  ## Used only if `connections.dbType` is `postgres`
+  ## Use a lowercase name without special characters
+  ## The database schema must already exist
+  dbSchema: public
   ## connections.dbExistingSecret Name of existing secret to use for Database passwords
   ## Must contain the key specified in `connections.dbSecretKeyName`
   dbExistingSecret: postgresql
@@ -49,6 +54,9 @@ connections:
   ## The value in this parameter overrides the value set in the `options` object in `local.json` if you add custom configuration file
   ## Not used if values are set in `connections.redisClusterNodes`
   redisDBNum: "0"
+  ## connections.redisTLSEnabled Enables TLS for the connection to Redis Standalone
+  ## Not used if values are set in `connections.redisClusterNodes` or `connections.redisConnectorName` is set to `ioredis`
+  redisTLSEnabled: false
   ## connections.redisClusterNodes List of nodes in the Redis cluster
   ## There is no need to specify every node in the cluster, 3 should be enough
   ## You can specify multiple values
@@ -61,6 +69,9 @@ connections:
   ## connections.redisClusterTLSEnabled Enables TLS for the connection to the Redis cluster (`rediss://` scheme for root nodes and `socket.tls` for all cluster nodes)
   ## Used if `connections.redisClusterNodes` is set
   redisClusterTLSEnabled: false
+  ## connections.redisTLSVerify Defines whether the Redis server TLS certificate is verified
+  ## Used if `connections.redisTLSEnabled`, `connections.redisClusterTLSEnabled` or `connections.redisSentinelTLSEnabled` is set to `true`
+  redisTLSVerify: true
   ## connections.redisExistingSecret Name of existing secret to use for Redis password
   ## Must contain the key specified in `connections.redisSecretKeyName`
   ## The password from this secret overrides the value for the password set in the `options` object in `local.json` if you add custom configuration file
@@ -88,6 +99,9 @@ connections:
   ## connections.redisSentinelGroupName Name of a group of Redis instances composed of a master and one or more slaves
   ## Used if `connections.redisConnectorName` is set to `ioredis`
   redisSentinelGroupName: mymaster
+  ## connections.redisSentinelTLSEnabled Enables TLS for the connection to Redis Sentinel nodes and to the master/replicas discovered via Sentinel
+  ## Used if `connections.redisConnectorName` is set to `ioredis`
+  redisSentinelTLSEnabled: false
   ## connections.redisSentinelExistingSecret Name of existing secret to use for Redis Sentinel password
   ## Must contain the key specified in `connections.redisSentinelSecretKeyName`
   ## The password from this secret overrides the value for the password set in the `iooptions` object in `local.json` if you add custom configuration file
@@ -95,6 +109,11 @@ connections:
   ## connections.redisSentinelSecretKeyName The name of the key that contains the Redis Sentinel user password
   ## If you set a password in `redisSentinelPassword`, a secret will be automatically created, the key name of which will be the value set here
   redisSentinelSecretKeyName: sentinel-password
+  ## connections.redisSentinelUser The Redis Sentinel user name
+  ## ref: https://redis.io/docs/management/security/acl/
+  ## Used if `connections.redisConnectorName` is set to `ioredis`
+  ## If not set, the connection to Redis Sentinel nodes is made without a user name
+  redisSentinelUser: ""
   ## connections.redisSentinelPassword The password set for the Redis Sentinel account
   ## If set to, it takes priority over the `connections.redisSentinelExistingSecret`
   ## The value in this parameter overrides the value set in the `iooptions` object in `local.json` if you add custom configuration file
@@ -115,6 +134,10 @@ connections:
   amqpUser: user
   ## connections.amqpProto The protocol for the connection to AMQP server
   amqpProto: amqp
+  ## connections.amqpQueueType The type of RabbitMQ queues used by Docs
+  ## Possible values are `classic` or `quorum`. `quorum` requires a RabbitMQ cluster and replicates queues across its nodes
+  ## Not used if `connections.amqpType` is set to `activemq`
+  amqpQueueType: classic
   ## connections.amqpExistingSecret The name of existing secret to use for AMQP server passwords
   ## Must contain the key specified in `connections.amqpSecretKeyName`
   amqpExistingSecret: rabbitmq
@@ -434,6 +457,15 @@ requestFilteringAgent:
   ## denyIPAddressList:
   ## - 10.244.0.80
   denyIPAddressList: []
+## ipFilterRules Defines the IP filter rules for ONLYOFFICE Docs (`services.CoAuthoring.ipfilter.rules`)
+## Each rule has the format `allowed <address>` or `deny <address>`, where `<address>` is an IP address, a domain name or `*`
+## If empty, the default rule `allowed *` is used
+## Example:
+## ipFilterRules:
+## - allowed my.example.com
+## - allowed 192.168.1.1
+## - deny *
+ipFilterRules: []
 ## customFonts.build Enables the addition of custom Fonts
 ## When set to `true`, the Job `customResources` will be executed
 ## Fonts should be added to the "custom-k8s" subdirectory of the `persistence.customResources` PVC root
@@ -490,7 +522,7 @@ customPlugins:
 ## Global image parameters for all Onlyoffice Docs services and jobs
 images:
   ## images.tag Global image tag for all Onlyoffice Docs services and jobs
-  tag: 10.0.2-3
+  tag: 10.0.5-1
   ## images.registry Global image registry for all Onlyoffice Docs containers
   registry: ""
 
@@ -843,6 +875,17 @@ proxy:
   ## If the value is empty, a random one will be generated, which will be used later in the upgrade
   ## If a value is set, it will be used
   infoAllowedPassword: ""
+  ## proxy.trustedProxies Defines additional rules for the peers whose `X-Forwarded-*` headers are trusted by the Proxy container
+  ## By default, loopback, private, CGNAT and IPv6 unique local addresses are trusted
+  ## Each rule has the format `<address> [1|0]`, where `<address>` is an exact IP address or a regular expression starting with `~`,
+  ## `1` trusts the peer (default) and `0` distrusts it. The rules take precedence over the default ranges
+  ## Requires the Proxy image with `NGINX_TRUSTED_PROXIES` support
+  ## ref: https://github.com/ONLYOFFICE/Docker-Docs#trusted-proxies
+  ## Example:
+  ## trustedProxies:
+  ## - '~^203\.0\.113\. 1'
+  ## - '~^10\.0\. 0'
+  trustedProxies: []
   ## proxy.welcomePage.enabled Defines whether the welcome page will be displayed
   welcomePage:
     enabled: true
@@ -1655,6 +1698,11 @@ gateway:
   ##                    injects `X-Forwarded-Prefix: /ds`
   ##   "^/ds/.*$"     — RegularExpression path matching (RE2)
   path: "/"
+  forwardedHeaders:
+    ## gateway.forwardedHeaders.trustClient Pass the client's `X-Forwarded-Prefix` header to ONLYOFFICE Docs when `gateway.path` is `/`
+    ## If set to `false`, the header is removed from the request. Enable only if a trusted L7 proxy in front of the Gateway sets this header
+    ## `X-Forwarded-Host` and `X-Forwarded-Proto` are set by NGINX Gateway Fabric itself
+    trustClient: false
   ## gateway.clientSettingsPolicy Configure connection behavior between client and NGINX
   ## ref: https://docs.nginx.com/nginx-gateway-fabric/overview/custom-policies
   ## The list of supported directives can be found here:
@@ -1762,6 +1810,15 @@ ingress:
   ## For other Ingress controllers
   ## path: "/ds"
   path: "/"
+  forwardedHeaders:
+    ## ingress.forwardedHeaders.trustClient Pass the client's `X-Forwarded-Prefix` header to ONLYOFFICE Docs
+    ## If set to `false`:
+    ##   for `nginx-ingress` and `haproxytech`, the header is removed from the request when `ingress.path` is `/`
+    ##   for `haproxytech`, the header is always set to `ingress.path` when `ingress.path` is not `/`
+    ## Not used for `ingress-nginx`
+    ## Enable only if a trusted L7 proxy in front of the Ingress controller sets this header
+    ## If `ingress.controllerName` is `nginx-ingress` and `ingress.path` is `/`, the chart sets the `nginx.org/proxy-set-headers` annotation
+    trustClient: false
   ## ingress.pathType Specifies the path type for the ONLYOFFICE Docs ingress resource
   ## Allowed values: `Exact`, `Prefix` or `ImplementationSpecific`
   pathType: ImplementationSpecific
@@ -1791,6 +1848,10 @@ openshift:
     host: ""
     ## openshift.route.path The path for the ONLYOFFICE Docs OpenShift Route resource
     path: "/"
+    forwardedHeaders:
+      ## openshift.route.forwardedHeaders.trustClient Pass the client's `X-Forwarded-Prefix` header to ONLYOFFICE Docs when `openshift.route.path` is `/`
+      ## If set to `false`, the header is removed from the request. Enable only if a trusted L7 proxy in front of the OpenShift router sets this header
+      trustClient: false
     ## openshift.route.wildcardPolicy Defines how wildcards are handled for the Route host (e.g., None, Subdomain)
     wildcardPolicy: None
   

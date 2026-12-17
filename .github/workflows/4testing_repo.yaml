@@ -14,16 +14,19 @@ jobs:
       - name: Set chart version
         run: |
           wget https://download.onlyoffice.com/charts/4testing/index.yaml -P /tmp
-          LATEST_VERSION=$(awk '/docs:/{f=1};f{print}' /tmp/index.yaml | awk '/version:/ {print $2;}' | head -1)
-          NEW_VERSION=$(awk '/version:/ {print $2;}' Chart.yaml)
-          if [[ "$LATEST_VERSION" == *"$NEW_VERSION"* ]]; then
-            RC=${LATEST_VERSION: -1}
-            let "RC+=1"
-          else
-            RC='1'
-          fi
+          NEW_VERSION=$(awk '/^version:/ {print $2;}' Chart.yaml)
+          RC=$(awk -v chart="docs" -v base="$NEW_VERSION" '
+            /^  [^ -][^:]*:[[:space:]]*$/ { key = $1; sub(/:$/, "", key); next }
+            key == chart && /^    version:/ {
+              v = $2
+              if (index(v, base "-rc") == 1) {
+                n = substr(v, length(base) + 4)
+                if (n ~ /^[0-9]+$/ && n + 0 > max) max = n + 0
+              }
+            }
+            END { print max + 1 }' /tmp/index.yaml)
           NEW_VERSION=$(echo $NEW_VERSION)-rc$RC
-          sed 's/\(version:\).*/\1 '$NEW_VERSION'/' -i Chart.yaml
+          sed 's/^\(version:\).*/\1 '$NEW_VERSION'/' -i Chart.yaml
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v1
         with:

@@ -66,27 +66,25 @@ oc apply -f common.yaml
 > After assigning any SCC, set `serviceAccount.create` to `true`.
 
 ## Set the SCC annotation in the chart
-To apply the required SCC to all resources:
+OpenShift reads the `openshift.io/required-scc` annotation only from the pod itself. Set it in the pod annotations of every component and job (`*.podAnnotations`); the test pod uses `tests.annotations`. Replace `<SCC-name>` with the SCC you assigned above, for example `docs-components` if you applied [common.yaml](../sources/scc/common.yaml):
 ```bash
---set commonAnnotations."openshift\.io/required-scc"="anyuid"
+--set docservice.podAnnotations."openshift\.io/required-scc"="<SCC-name>" \
+--set converter.podAnnotations."openshift\.io/required-scc"="<SCC-name>" \
+--set adminpanel.podAnnotations."openshift\.io/required-scc"="<SCC-name>" \
+--set example.podAnnotations."openshift\.io/required-scc"="<SCC-name>" \
+--set upgrade.job.podAnnotations."openshift\.io/required-scc"="<SCC-name>" \
+--set rollback.job.podAnnotations."openshift\.io/required-scc"="<SCC-name>" \
+--set delete.job.podAnnotations."openshift\.io/required-scc"="<SCC-name>" \
+--set install.job.podAnnotations."openshift\.io/required-scc"="<SCC-name>" \
+--set clearCache.job.podAnnotations."openshift\.io/required-scc"="<SCC-name>" \
+--set grafanaDashboard.job.podAnnotations."openshift\.io/required-scc"="<SCC-name>" \
+--set wopiKeysGeneration.job.podAnnotations."openshift\.io/required-scc"="<SCC-name>" \
+--set wopiKeysDeletion.job.podAnnotations."openshift\.io/required-scc"="<SCC-name>" \
+--set tests.annotations."openshift\.io/required-scc"="<SCC-name>" \
 ```
 
-Or set it per resource:
-```bash
---set docservice.annotations."openshift\.io/required-scc"="anyuid" \
---set converter.annotations."openshift\.io/required-scc"="anyuid" \
---set adminpanel.annotations."openshift\.io/required-scc"="anyuid" \
---set example.annotations."openshift\.io/required-scc"="anyuid" \
---set upgrade.job.annotations."openshift\.io/required-scc"="anyuid" \
---set rollback.job.annotations."openshift\.io/required-scc"="anyuid" \
---set delete.job.annotations."openshift\.io/required-scc"="anyuid" \
---set install.job.annotations."openshift\.io/required-scc"="anyuid" \
---set clearCache.job.annotations."openshift\.io/required-scc"="anyuid" \
---set grafanaDashboard.job.annotations."openshift\.io/required-scc"="anyuid" \
---set wopiKeysGeneration.job.annotations."openshift\.io/required-scc"="anyuid" \
---set wopiKeysDeletion.job.annotations."openshift\.io/required-scc"="anyuid" \
---set tests.annotations."openshift\.io/required-scc"="anyuid" \
-```
+> [!NOTE]
+> `commonAnnotations` and `<component>.annotations` / `<component>.job.annotations` are added only to the Deployment, StatefulSet and Job objects, not to their pods, so OpenShift ignores the `openshift.io/required-scc` annotation set there.
 
 ## Enable security contexts
 If you assigned an SCC that requires security contexts, enable them in the chart.
@@ -173,18 +171,18 @@ helm install documentserver onlyoffice/docs \
   --set openshift.route.enabled=true \
   --set openshift.route.host=<HOSTNAME> \
   --set openshift.route.path=<PATH> \
-  --set docservice.annotations."openshift\.io/required-scc"="nonroot-v2" \
-  --set converter.annotations."openshift\.io/required-scc"="nonroot-v2" \
-  --set adminpanel.annotations."openshift\.io/required-scc"="nonroot-v2" \
-  --set example.annotations."openshift\.io/required-scc"="nonroot-v2" \
-  --set upgrade.job.annotations."openshift\.io/required-scc"="nonroot-v2" \
-  --set rollback.job.annotations."openshift\.io/required-scc"="nonroot-v2" \
-  --set delete.job.annotations."openshift\.io/required-scc"="nonroot-v2" \
-  --set install.job.annotations."openshift\.io/required-scc"="nonroot-v2" \
-  --set clearCache.job.annotations."openshift\.io/required-scc"="nonroot-v2" \
-  --set grafanaDashboard.job.annotations."openshift\.io/required-scc"="nonroot-v2" \
-  --set wopiKeysGeneration.job.annotations."openshift\.io/required-scc"="nonroot-v2" \
-  --set wopiKeysDeletion.job.annotations."openshift\.io/required-scc"="nonroot-v2" \
+  --set docservice.podAnnotations."openshift\.io/required-scc"="nonroot-v2" \
+  --set converter.podAnnotations."openshift\.io/required-scc"="nonroot-v2" \
+  --set adminpanel.podAnnotations."openshift\.io/required-scc"="nonroot-v2" \
+  --set example.podAnnotations."openshift\.io/required-scc"="nonroot-v2" \
+  --set upgrade.job.podAnnotations."openshift\.io/required-scc"="nonroot-v2" \
+  --set rollback.job.podAnnotations."openshift\.io/required-scc"="nonroot-v2" \
+  --set delete.job.podAnnotations."openshift\.io/required-scc"="nonroot-v2" \
+  --set install.job.podAnnotations."openshift\.io/required-scc"="nonroot-v2" \
+  --set clearCache.job.podAnnotations."openshift\.io/required-scc"="nonroot-v2" \
+  --set grafanaDashboard.job.podAnnotations."openshift\.io/required-scc"="nonroot-v2" \
+  --set wopiKeysGeneration.job.podAnnotations."openshift\.io/required-scc"="nonroot-v2" \
+  --set wopiKeysDeletion.job.podAnnotations."openshift\.io/required-scc"="nonroot-v2" \
   --set tests.annotations."openshift\.io/required-scc"="nonroot-v2" \
   --set podSecurityContext.enabled=true \
   --set docservice.containerSecurityContext.enabled=true \

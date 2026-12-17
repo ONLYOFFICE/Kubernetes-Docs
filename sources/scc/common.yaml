@@ -31,6 +31,14 @@ users:
 - system:serviceaccount:<namespace>:documentserver
 - system:serviceaccount:<namespace>:wopi-sa
 groups: []
-volumes: []
+volumes:
+- configMap
+- csi
+- downwardAPI
+- emptyDir
+- ephemeral
+- persistentVolumeClaim
+- projected
+- secret
 seccompProfiles:
 - runtime/default
