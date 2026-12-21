@@ -137,6 +137,10 @@ spec:
         - configMapRef:
             name: {{ include "ds.resources.name" (list . .Values.commonNameSuffix "documentserver") }}
         volumeMounts:
+          {{- if .Values.customPlugins.emptyPluginsDir }}
+          - name: plugin
+            mountPath: /var/www/{{ .Values.product.name }}/documentserver/sdkjs-plugins
+          {{- end }}
           {{- if not .Values.persistence.storageS3 }}
           - name: ds-files
             mountPath: /var/lib/{{ .Values.product.name }}/documentserver/App_Data/cache/files
@@ -159,6 +163,10 @@ spec:
           {{- toYaml . | nindent 10 }}
           {{- end }}
       volumes:
+        {{- if .Values.customPlugins.emptyPluginsDir }}
+        - name: plugin
+          emptyDir: {}
+        {{- end }}
         {{- if not .Values.persistence.storageS3 }}
         - name: ds-files
           persistentVolumeClaim:
