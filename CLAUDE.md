@@ -14,7 +14,9 @@ values.yaml         — all chart parameters (large, ~2.5k lines; single source 
 templates/          — manifests: configmaps/, deployments/, jobs/, ingresses/, gateway/, hpa/, pvc/, RBAC/, _helpers.tpl, NOTES.txt
 sources/            — auxiliary manifests: extraScrapeConfigs.yaml, custom-resources examples, scc/ (OpenShift), scripts/, metrics/, litmus/
 docs/               — CUSTOM_RESOURCES.md, DEPENDENCIES.md, HPA_CUSTOM_METRICS.md, INGRESS.md, OPENSHIFT.md, SESSION_PERSISTENCE.md
-.github/workflows/  — lint.yaml (shared ONLYOFFICE/ga-common helm-lint + deprecated-resources), helm-test.yaml (minikube + chart-testing), 4testing_repo.yaml / stable_repo.yaml (chart publishing)
+.github/workflows/  — lint.yaml (shared ONLYOFFICE/ga-common helm-lint + deprecated-resources), helm-test.yaml (minikube + chart-testing), 4testing_repo.yaml / stable_repo.yaml (chart publishing), chart-e2e.yaml (e2e on kind and MicroShift, manual trigger)
+.github/ci/         — chart-e2e scripts and manifests: scripts/, deps/ (dependency CRs), smoke/, chaos/, values-ci.yaml; details in .github/ci/README.md
+.gitea/             — starts chart-e2e on the GitHub mirror for release/v* and hotfix/v* PRs into master and reports the result
 CHANGELOG.md
 ```
 
@@ -45,6 +47,13 @@ helm delete documentserver --timeout 25m
 - Exposure options: ingress, LoadBalancer service, or Gateway API (`gateway.enabled`)
 - OpenShift support via SCC manifests in `sources/scc/` and `openshift.*` values
 - Comment lines above each key in `values.yaml` are the parameter docs — keep README table and values comments in sync
+
+## E2E Tests
+
+- `Chart e2e` jobs: k8s `install` / `upgrade` / `chaos` on kind; OpenShift on MicroShift under `docs-components` / `anyuid` / `nonroot-v2` SCC. Each runs `helm test` and `smoke/smoke.py`
+- CI does not build images: `scripts/resolve-images.sh` picks existing Docker Hub builds of `appVersion` from `Chart.yaml`
+- Dependency versions in `scripts/install-deps.sh` and CRs in `deps/*.yaml` are manual copies from `docs/DEPENDENCIES.md` and README — update them together
+- `openshift.io/required-scc` works only on pods: set it via `*.podAnnotations` (`tests.annotations` for the test pod), not `commonAnnotations`
 
 ## Review Focus
 
